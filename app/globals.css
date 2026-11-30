@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Claude / Anthropic ブランド（ライト）: クリーム地 + スレート文字 + コーラル */
+  --background: oklch(0.96 0.008 92); /* #F0EEE6 ivory */
+  --foreground: oklch(0.24 0.006 60); /* slate near-black */
+  --card: oklch(0.99 0.005 92); /* #FBFAF7 */
+  --card-foreground: oklch(0.24 0.006 60);
+  --popover: oklch(0.99 0.005 92);
+  --popover-foreground: oklch(0.24 0.006 60);
+  --primary: oklch(0.64 0.13 42); /* coral #D97757 */
+  --primary-foreground: oklch(0.99 0.004 90);
+  --secondary: oklch(0.92 0.012 92);
+  --secondary-foreground: oklch(0.28 0.006 60);
+  --muted: oklch(0.93 0.01 92);
+  --muted-foreground: oklch(0.52 0.012 70);
+  --accent: oklch(0.91 0.02 60);
+  --accent-foreground: oklch(0.28 0.006 60);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.88 0.012 90);
+  --input: oklch(0.88 0.012 90);
+  --ring: oklch(0.64 0.13 42);
+  --chart-1: oklch(0.64 0.14 42);
+  --chart-2: oklch(0.6 0.07 240);
+  --chart-3: oklch(0.76 0.1 80);
+  --chart-4: oklch(0.66 0.06 150);
+  --chart-5: oklch(0.58 0.015 70);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.94 0.01 92);
+  --sidebar-foreground: oklch(0.24 0.006 60);
+  --sidebar-primary: oklch(0.64 0.13 42);
+  --sidebar-primary-foreground: oklch(0.99 0.004 90);
+  --sidebar-accent: oklch(0.91 0.015 92);
+  --sidebar-accent-foreground: oklch(0.28 0.006 60);
+  --sidebar-border: oklch(0.88 0.012 90);
+  --sidebar-ring: oklch(0.64 0.13 42);
+}
+
+.dark {
+  /* Claude Code 風: 温かみのある近黒ダーク + コーラル(テラコッタ)のアクセント */
+  --background: oklch(0.19 0.005 60);
+  --foreground: oklch(0.95 0.006 70);
+  --card: oklch(0.225 0.005 60);
+  --card-foreground: oklch(0.95 0.006 70);
+  --popover: oklch(0.225 0.005 60);
+  --popover-foreground: oklch(0.95 0.006 70);
+  --primary: oklch(0.7 0.13 42);
+  --primary-foreground: oklch(0.99 0.004 70);
+  --secondary: oklch(0.28 0.006 60);
+  --secondary-foreground: oklch(0.95 0.006 70);
+  --muted: oklch(0.28 0.006 60);
+  --muted-foreground: oklch(0.72 0.012 70);
+  --accent: oklch(0.33 0.04 42);
+  --accent-foreground: oklch(0.96 0.006 70);
+  --destructive: oklch(0.65 0.2 25);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.13 42);
+  --chart-1: oklch(0.7 0.13 42);
+  --chart-2: oklch(0.76 0.08 65);
+  --chart-3: oklch(0.82 0.09 85);
+  --chart-4: oklch(0.62 0.015 60);
+  --chart-5: oklch(0.46 0.012 60);
+  --sidebar: oklch(0.21 0.005 60);
+  --sidebar-foreground: oklch(0.95 0.006 70);
+  --sidebar-primary: oklch(0.7 0.13 42);
+  --sidebar-primary-foreground: oklch(0.99 0.004 70);
+  --sidebar-accent: oklch(0.28 0.006 60);
+  --sidebar-accent-foreground: oklch(0.95 0.006 70);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.7 0.13 42);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* claude.ai の見出しは高コントラストのセリフ */
+  h1,
+  h2,
+  h3,
+  [data-slot="card-title"] {
+    font-family: var(--font-lora), Georgia, "Hiragino Mincho ProN",
+      "Yu Mincho", "YuMincho", "MS PMincho", serif;
+    letter-spacing: -0.01em;
+  }
+}
+/* 帳票印刷: モーダル(#print-doc)だけを印刷し、他は隠す */
+@media print {
+  /* 用紙・余白とページ番号。帳簿は綴じて保存するので下部にページを振る */
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm;
+    @bottom-center {
+      content: counter(page) " / " counter(pages);
+      font-size: 9pt;
+    }
+  }
+
+  body * {
+    visibility: hidden;
+  }
+  #print-doc,
+  #print-doc * {
+    visibility: visible;
+  }
+  #print-doc {
+    position: absolute;
+    inset: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  /* 表がページをまたぐとき、各ページで見出し行を繰り返す（どの列か分からなくなるのを防ぐ） */
+  #print-doc thead {
+    display: table-header-group;
+  }
+  #print-doc tr,
+  #print-doc h2 {
+    break-inside: avoid;
+  }
+  /* 見出しだけがページ末尾に取り残されないようにする */
+  #print-doc h2 {
+    break-after: avoid;
+  }
+  /* 総勘定元帳のように「1区分＝1ページ」で綴じたい表のための目印 */
+  #print-doc .page-break {
+    break-before: page;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "tsuho_all",
+  "label": "通報をいただいた方へ",
+  "description": "通報を受け付けた住民への続報・お知らせ。本文は送るたびに職員が画面で書く（defs には置かない）。絞り込みを足せば種別や地区を限って送れる。",
+  "dataset": "line_lz6rpb",
+  "userColumn": "LINE利用者ID",
+  "where": []
+}

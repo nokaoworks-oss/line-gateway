@@ -1,0 +1,59 @@
+{
+  "id": "tsuho",
+  "label": "通報（道路・公共物の破損）",
+  "description": "住民が見つけた破損・不具合を受け付ける。平時の通報と、有事の被害報告を同じ窓口で受ける。回答は基盤（FDE_moc）のデータセット「通報受付（LINE窓口）」に 1 行ずつ入る。",
+  "dataset": "line_lz6rpb",
+  "idColumn": "受付番号",
+  "userColumn": "LINE利用者ID",
+  "answeredAtColumn": "受付日時",
+  "receiptPrefix": "T",
+  "review": true,
+  "once": false,
+  "unique": [],
+  "thanks": "通報をお受けしました。担当課で確認し、必要な対応を行います。",
+  "questions": [
+    {
+      "id": "kind",
+      "column": "種別",
+      "label": "何についての通報ですか",
+      "input": "select",
+      "required": true,
+      "options": [
+        { "value": "road", "label": "道路の破損・陥没" },
+        { "value": "light", "label": "街路灯が点かない" },
+        { "value": "park", "label": "公園の遊具・設備" },
+        { "value": "water", "label": "水道・側溝のあふれ" },
+        { "value": "other", "label": "その他" }
+      ],
+      "next": []
+    },
+    {
+      "id": "place",
+      "column": "場所",
+      "label": "場所を教えてください",
+      "input": "location",
+      "addressColumn": "住所",
+      "required": true,
+      "options": [],
+      "next": []
+    },
+    {
+      "id": "detail",
+      "column": "内容",
+      "label": "どのような状況か、お書きください",
+      "input": "text",
+      "required": true,
+      "options": [],
+      "next": []
+    },
+    {
+      "id": "contact",
+      "column": "連絡先",
+      "label": "折り返しの連絡先（電話番号）。不要な場合は「なし」とお書きください",
+      "input": "text",
+      "required": false,
+      "options": [],
+      "next": []
+    }
+  ]
+}
