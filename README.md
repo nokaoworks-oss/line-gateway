@@ -82,6 +82,9 @@ docker compose up -d --build
 
 **Cloudflare Access を `/api/line/webhook` に掛けないこと。** LINE は認証を通れず、
 ［検証］が落ちる。あの経路の関門は署名検証だけ、という設計がそれを前提にしている。
+職員の画面（`/line`）だけを守るので、Access のアプリは
+`line.<ドメイン>/api/line/webhook` に Bypass、`line.<ドメイン>` に Allow の **2 つに分ける**
+（ポリシーにパスの条件が無いため）。手順の全文は基盤側の `docs/deploy/index.md`。
 
 職員の画面は、資格情報が無くても通しテストができる（LINE へは送らない）。
 ただし **書き込みは本物**なので、試すときの書き込み先は基盤側でブランチを切る。
