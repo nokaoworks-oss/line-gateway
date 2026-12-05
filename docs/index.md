@@ -51,7 +51,7 @@ timestamp: 2026-11-30
 - こちら側 `lib/platform.ts`（基盤への唯一の接点）、`lib/condition.ts`（条件の語彙）、
   `lib/store.ts`（`node:sqlite`）、`lib/defs.ts`（宣言の読み書き＋Git）、
   `lib/api.ts`・`lib/auth.ts`（職員向けの関門）、`lib/platform.fake.ts`（テストの代役）
-- `Dockerfile` / `.env.example` / `README.md`
+- `Dockerfile` / `docker-compose.yml` / `.env.example` / `README.md`
 
 ## 気をつける点（切り出して増えた失敗の形）
 
@@ -92,4 +92,8 @@ timestamp: 2026-11-30
    ここだけは代われない ―― LINE Developers の本人のアカウントで作るもの。
    取れたら `.env.local` の `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` に入れる
    （枠は書いてある）
-2. 窓口の公開先（Webhook URL になるホスト）の用意
+2. 窓口の公開先の用意。構成（`docker-compose.yml`）は置いてあるので、
+   残っているのは **VM への配置** と **Cloudflare のダッシュボード**
+   （トンネルに公開ホスト名を 1 つ足す／`/api/line/webhook` に Access を掛けない）。
+   手順は `../FDE_moc/docs/handover.md` の「公開先の立て方」。
+   なお基盤（FDE_moc）自体がまだ VM に出ていないので、先はそこから。

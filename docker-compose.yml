@@ -1,0 +1,44 @@
+# 基盤（FDE_moc）と同じ VM に、2 つめのサービスとして並べる構成。
+#
+# **基盤のネットワークに入りにいく（逆ではない）。** 借りる向きは
+# 用途特化 → 基盤 の一方向なので、基盤の compose にこの窓口を書き足さない ――
+# 書き足すと、基盤が「LINE 窓口」を知っていることになる。
+#
+# 同じネットワークに入ると 2 つ良いことがある:
+#  - 合言葉を乗せた呼び出しが **インターネットに出ない**（PLATFORM_URL=http://app:3000）
+#  - 基盤側の cloudflared がこの窓口を名前で引けるので、トンネルを 2 本立てずに
+#    公開ホスト名を 1 つ足すだけで済む（→ http://line:3000）
+#
+# VM の受信ポートは増えない。外への出口は基盤側の cloudflared の外向き接続だけ。
+
+services:
+  line:
+    build: .
+    restart: unless-stopped
+    # 127.0.0.1 限定。画面を見たいときは ssh -L 3100:127.0.0.1:3100 でトンネルする
+    # （公開は cloudflared 経由なので、ここを開けなくても住民からは届く）
+    ports:
+      - "127.0.0.1:3100:3000"
+    # LINE の資格情報・基盤への接点・職員の認証はここに置く（.env.example を複製して埋める）
+    env_file: .env
+    volumes:
+      # 入力途中の会話・重複判定・送信記録（node:sqlite）
+      - line-data:/data
+      # 宣言は **クローンごと** 渡す。defs だけ渡すと Git の作業ツリーの外になり、
+      # 職員が画面で文言を直した理由が履歴に残らない（保存はできて、警告が 1 行出るだけ）。
+      # コンテナは node（uid 1000）で動くので、ホスト側の所有者を合わせておく:
+      #   sudo chown -R 1000:1000 <このクローン>
+      - .:/repo
+    environment:
+      - DEFS_DIR=/repo/defs
+
+networks:
+  # 基盤の compose が作ったネットワークに相乗りする。
+  # 名前は基盤を置いたディレクトリ名で決まるので、`docker network ls` で確かめて
+  # 違っていれば .env に PLATFORM_NETWORK=... を書く。
+  default:
+    external: true
+    name: ${PLATFORM_NETWORK:-fde-moc_default}
+
+volumes:
+  line-data:

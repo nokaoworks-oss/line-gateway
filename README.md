@@ -49,6 +49,7 @@ DuckDB のファイルは、基盤が掴んでいる間 **別プロセスから�
 | `lib/handle.ts` | 読む・書く・繋ぐだけ（判断は純関数側） |
 | `app/api/line/webhook` | 住民からの入口。関門は **署名検証だけ** |
 | `app/line` | 職員向けの画面（編集と、実機と同じ関数での通しテスト） |
+| `docker-compose.yml` | 基盤と同じ VM に並べる構成（基盤のネットワークに入りにいく） |
 
 ## 動かす
 
@@ -64,6 +65,23 @@ npm run dev                  # http://localhost:3100/line
 
 Webhook の URL は `https://<このサービス>/api/line/webhook`。
 LINE の管理画面で「応答メッセージ」を切り、「Webhook の利用」を入れる。
+
+### 公開先（基盤と同じ VM に並べる）
+
+```
+sudo chown -R 1000:1000 .    # コンテナは node（uid 1000）で動く
+cp .env.example .env         # PLATFORM_URL=http://app:3000
+docker compose up -d --build
+```
+
+`docker-compose.yml` は **基盤の compose が作ったネットワークに入りにいく**
+（基盤側には何も書き足さない ―― 借りる向きは一方向）。同じネットワークなので
+合言葉を乗せた呼び出しがインターネットに出ず、基盤側の cloudflared が
+この窓口を名前で引けるので、公開はトンネルに **ホスト名を 1 つ足すだけ**
+（`line.<ドメイン>` → `http://line:3000`）。
+
+**Cloudflare Access を `/api/line/webhook` に掛けないこと。** LINE は認証を通れず、
+［検証］が落ちる。あの経路の関門は署名検証だけ、という設計がそれを前提にしている。
 
 職員の画面は、資格情報が無くても通しテストができる（LINE へは送らない）。
 ただし **書き込みは本物**なので、試すときの書き込み先は基盤側でブランチを切る。
