@@ -103,6 +103,9 @@ docker compose up -d --build
   テストは通るのに LINE で 400 になる。
 - **認証を切るフラグを作らない。** `SUPABASE_URL` と `SUPABASE_ANON_KEY` が
   そろえば必ず検証する。入れるプラン（`LINE_ALLOWED_PLANS`）は未設定なら誰も入れない。
+  **設定が無いときに素通しになるのは開発機（`NODE_ENV=development`）だけ**で、
+  それ以外では職員向けの経路が 503 で閉じる（`lib/auth.ts` の `isAuthRequired`）。
+  記入漏れ 1 つで、一斉送信のように取り消せない操作が誰でも叩ける状態になるのを防ぐ。
 
 ## 検証
 

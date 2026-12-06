@@ -47,6 +47,22 @@ export function isAuthConfigured(): boolean {
 }
 
 /**
+ * 設定が無いことを失敗として扱うかどうか。
+ *
+ * 開発中（`NODE_ENV=development`）だけ素通しにする。それ以外では
+ * **設定の欠落で開けない**。`.env` の記入漏れ 1 つで、一斉送信のように
+ * 取り消せない操作を持つ経路が誰でも叩ける状態になるため ――
+ * 公開の構成（基盤の cloudflared から名前で出す）では実際にその形になる。
+ *
+ * `NODE_ENV` が未設定・不明な値のときも **閉じる側**へ倒す。
+ * これは「認証を切るフラグ」ではない ―― 切る手段は無く、
+ * 開発機だけが素通りする。
+ */
+export function isAuthRequired(): boolean {
+  return process.env.NODE_ENV !== "development";
+}
+
+/**
  * この窓口を使えるプラン。認証運用では **必ず明示する**。
  * 未設定なら誰も入れない（開いたまま公開されるより、入れないほうがましなので）。
  */
@@ -220,11 +236,13 @@ export async function requireSession(): Promise<Session> {
 /** 画面の出し分け用: 入れるか、入れないならなぜか。例外を投げない。 */
 export async function accessState(): Promise<
   | { kind: "open" }
+  | { kind: "unconfigured" }
   | { kind: "session"; session: Session }
   | { kind: "login" }
   | { kind: "plan"; reason: string }
 > {
-  if (!isAuthConfigured()) return { kind: "open" };
+  if (!isAuthConfigured())
+    return isAuthRequired() ? { kind: "unconfigured" } : { kind: "open" };
   try {
     return { kind: "session", session: await requireSession() };
   } catch (e) {

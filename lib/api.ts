@@ -4,6 +4,7 @@ import {
   NotAuthenticatedError,
   NotEntitledError,
   isAuthConfigured,
+  isAuthRequired,
   requireSession,
 } from "@/lib/auth";
 import { PlatformError } from "@/lib/platform";
@@ -67,7 +68,19 @@ export function errorResponse(e: unknown): NextResponse {
  * 「その項目は配列であるべき」といった検証スキーマを教えてしまう。
  */
 async function denyIfNotAllowed(): Promise<NextResponse | null> {
-  if (!isAuthConfigured()) return null;
+  if (!isAuthConfigured()) {
+    // 開発機だけ素通し。それ以外は設定の欠落で閉じる（`isAuthRequired`）。
+    // 503 にするのは、これが相手の問題ではなく **この設置の問題**だから ――
+    // 401 で返すと、職員は自分のログインを疑って原因から遠ざかる。
+    if (!isAuthRequired()) return null;
+    return NextResponse.json(
+      {
+        error: "職員の認証が設定されていません（SUPABASE_URL / SUPABASE_ANON_KEY）",
+        misconfigured: true,
+      },
+      { status: 503 },
+    );
+  }
   try {
     await requireSession();
     return null;

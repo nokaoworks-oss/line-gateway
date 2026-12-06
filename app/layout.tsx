@@ -55,7 +55,14 @@ export default async function RootLayout({
         )
       : access.kind === "plan"
         ? gate("このプランでは利用できません", access.reason, "プランを見る", site ? `${site}/pricing` : "")
-        : children;
+        : access.kind === "unconfigured"
+          ? gate(
+              "職員の認証が設定されていません",
+              "SUPABASE_URL と SUPABASE_ANON_KEY を設定して、入れ直してください。設定が無いまま開けておくと、一斉送信のように取り消せない操作が誰でも叩ける状態になります。",
+              "",
+              "",
+            )
+          : children;
 
   return (
     <html
