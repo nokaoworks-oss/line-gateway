@@ -64,7 +64,7 @@ export const POST = withValidation(sendInput, async (data) => {
       { status: 409 },
     );
 
-  const run = await runBroadcast(def, data.text);
+  const run = await runBroadcast(def, data.text, { audience: a });
   return NextResponse.json({ ok: run.failed === 0, run });
 });
 

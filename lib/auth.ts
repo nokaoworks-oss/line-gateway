@@ -73,6 +73,37 @@ function allowedPlans(): string[] {
     .filter(Boolean);
 }
 
+/**
+ * この設置（自治体）の窓口に入れる職員。**プランだけでは足りない。**
+ *
+ * プランは要件マップ（課金側）の属性なので、許可されたプランの利用者なら
+ * 誰でも ―― 他の自治体の人でも ―― 職員向けの API が通ってしまっていた。
+ * 一斉送信は取り消せないので、ここは必ずこの設置側で決める。
+ *
+ * 利用者 ID（Supabase の uuid）かメールのドメインで照合する。
+ * **どちらも未設定なら誰も入れない** ―― `LINE_ALLOWED_PLANS` と同じ構えで、
+ * 忘れたときは入れないほうがましなので。Cloudflare Access も同じことを
+ * 外側でやるが、基盤の Docker ネットワーク内（http://line:3000）からは
+ * Access を通らずに届くため、アプリ自身にも関門が要る。
+ */
+function allowedStaff(): { ids: string[]; domains: string[] } {
+  const list = (name: string) =>
+    (process.env[name] ?? "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  return { ids: list("LINE_ALLOWED_USERS"), domains: list("LINE_ALLOWED_EMAIL_DOMAINS") };
+}
+
+/** この設置の職員か（純関数。テストから直接確かめる）。 */
+export function isStaff(s: Session): boolean {
+  const { ids, domains } = allowedStaff();
+  if (ids.includes(s.userId.toLowerCase())) return true;
+  const at = s.email.lastIndexOf("@");
+  if (at < 0) return false;
+  return domains.includes(s.email.slice(at + 1).toLowerCase());
+}
+
 type Cached = { until: number; session: Session };
 const g = globalThis as unknown as { __lineGatewaySessions?: Map<string, Cached> };
 const cache = () => (g.__lineGatewaySessions ??= new Map());
@@ -230,6 +261,13 @@ export async function requireSession(): Promise<Session> {
     );
   if (!allowed.includes(s.plan))
     throw new NotEntitledError("お使いのプランではこの窓口を利用できません");
+  const staff = allowedStaff();
+  if (staff.ids.length === 0 && staff.domains.length === 0)
+    throw new NotEntitledError(
+      "この窓口に入れる職員が設定されていません（LINE_ALLOWED_USERS / LINE_ALLOWED_EMAIL_DOMAINS）",
+    );
+  if (!isStaff(s))
+    throw new NotEntitledError("この窓口の職員として登録されていません");
   return s;
 }
 

@@ -89,6 +89,27 @@ async function denyIfNotAllowed(): Promise<NextResponse | null> {
   }
 }
 
+/**
+ * 別のサイトに置かれた仕掛けから、職員の cookie 付きで叩かれていないかを確かめる（CSRF）。
+ *
+ * 認証は親ドメインで共有する Supabase の cookie なので、同じサイトの別の
+ * サブドメイン（基盤・要件マップ）に書き込める相手がいると、そこからの POST に
+ * cookie が付く。`Sec-Fetch-Site` はブラウザが自分で付ける値で中身から偽れないので
+ * これを見る ―― `same-site`（兄弟のサブドメイン）では通さず、`same-origin` だけ通す。
+ *
+ * ヘッダが無いときは通す。付けないのはブラウザ以外（curl・サーバ間）で、
+ * そこには cookie が無いので CSRF にならない。`Origin` と自分の URL を比べる作りには
+ * **しない** ―― トンネルの内側ではリクエストの URL が公開のホスト名と違う。
+ *
+ * 住民からの Webhook はここを通らない（関門は署名検証）。
+ */
+function denyIfCrossSite(req: Request): NextResponse | null {
+  if (req.method === "GET" || req.method === "HEAD") return null;
+  const site = req.headers.get("sec-fetch-site");
+  if (!site || site === "same-origin" || site === "none") return null;
+  return NextResponse.json({ error: "別のサイトからの操作は受け付けません" }, { status: 403 });
+}
+
 export function withValidation<T>(
   schema: z.ZodType<T>,
   handler: (data: T, req: Request) => Promise<NextResponse>,
@@ -96,6 +117,15 @@ export function withValidation<T>(
   return async (req: Request) => {
     const denied = await denyIfNotAllowed();
     if (denied) return denied;
+    const cross = denyIfCrossSite(req);
+    if (cross) return cross;
+    // JSON だと名乗らせる。別サイトのフォームから出せるのは text/plain などに限られるので、
+    // ここを必須にするだけで、Sec-Fetch-Site を付けないブラウザ経由の抜け道も塞がる。
+    if (!(req.headers.get("content-type") ?? "").includes("application/json"))
+      return NextResponse.json(
+        { error: "Content-Type: application/json が必要です" },
+        { status: 415 },
+      );
     let parsed: ReturnType<typeof schema.safeParse>;
     try {
       parsed = schema.safeParse(await req.json().catch(() => null));
@@ -133,6 +163,12 @@ export function withRoute<A extends unknown[]>(
   return async (...args: A) => {
     const denied = await denyIfNotAllowed();
     if (denied) return denied;
+    // 入力を取らない経路でも DELETE は状態を変える（アンケート定義の削除）。
+    // Request が渡ってくる形なら同じ関門を通す。
+    if (args[0] instanceof Request) {
+      const cross = denyIfCrossSite(args[0]);
+      if (cross) return cross;
+    }
     try {
       return await handler(...args);
     } catch (e) {

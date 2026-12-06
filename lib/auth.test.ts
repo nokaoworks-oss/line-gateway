@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { isAuthConfigured, isAuthRequired, accessState } from "./auth";
+import { isAuthConfigured, isAuthRequired, accessState, isStaff } from "./auth";
 
 /**
  * 設定が欠けたときに **閉じる**ことを確かめる。
@@ -42,5 +42,48 @@ describe("認証の設定が無いとき", () => {
 
     vi.stubEnv("NODE_ENV", "development");
     expect(await accessState()).toEqual({ kind: "open" });
+  });
+});
+
+/**
+ * プランだけで通していたため、許可プランを持つ人なら **他の自治体の窓口でも**
+ * 一斉送信ができた。この設置に入れる人は、この設置の設定で決める。
+ */
+describe("この設置の職員かどうか", () => {
+  const who = (over: Partial<Parameters<typeof isStaff>[0]> = {}) => ({
+    userId: "11111111-2222-3333-4444-555555555555",
+    email: "staff@city.example.jp",
+    displayName: "職員",
+    plan: "pro",
+    ...over,
+  });
+
+  it("どちらも未設定なら誰も通らない", () => {
+    vi.stubEnv("LINE_ALLOWED_USERS", undefined);
+    vi.stubEnv("LINE_ALLOWED_EMAIL_DOMAINS", undefined);
+    expect(isStaff(who())).toBe(false);
+  });
+
+  it("利用者 ID で通す（大文字小文字は問わない）", () => {
+    vi.stubEnv("LINE_ALLOWED_USERS", "11111111-2222-3333-4444-555555555555");
+    expect(isStaff(who())).toBe(true);
+    expect(isStaff(who({ userId: "99999999-2222-3333-4444-555555555555" }))).toBe(false);
+  });
+
+  it("メールのドメインで通す", () => {
+    vi.stubEnv("LINE_ALLOWED_EMAIL_DOMAINS", "city.example.jp, other.example.jp");
+    expect(isStaff(who())).toBe(true);
+    expect(isStaff(who({ email: "someone@attacker.example" }))).toBe(false);
+  });
+
+  it("ドメインの部分一致では通さない", () => {
+    vi.stubEnv("LINE_ALLOWED_EMAIL_DOMAINS", "city.example.jp");
+    expect(isStaff(who({ email: "x@notcity.example.jp" }))).toBe(false);
+    expect(isStaff(who({ email: "x@city.example.jp.attacker.example" }))).toBe(false);
+  });
+
+  it("メールが無い相手は、ドメインでは通らない", () => {
+    vi.stubEnv("LINE_ALLOWED_EMAIL_DOMAINS", "city.example.jp");
+    expect(isStaff(who({ email: "" }))).toBe(false);
   });
 });

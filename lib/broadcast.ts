@@ -91,12 +91,16 @@ type Sender = (
 export async function runBroadcast(
   def: BroadcastDef,
   text: string,
-  opts: { sender?: Sender } = {},
+  opts: { sender?: Sender; audience?: Audience } = {},
 ): Promise<BroadcastRun> {
   const send = opts.sender ?? multicast;
   const runId = generateId("bc_", 10);
   const startedAt = new Date().toISOString();
-  const { ids, problem } = await audienceOf(def);
+  // 宛先は **呼び出し側が件数を確かめたものをそのまま使う**。
+  // ここで引き直すと、確かめてから送るまでの間に増えた人にも届く ――
+  // 職員が画面で見た数より多くに届いてしまい、しかも取り消せない。
+  // 件数しか比べていなかったので、中身が入れ替わっても気づけなかった。
+  const { ids, problem } = opts.audience ?? (await audienceOf(def));
   const messages: LineMessage[] = [{ type: "text", text }];
 
   let sent = 0;
